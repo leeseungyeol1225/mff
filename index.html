@@ -158,10 +158,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cell:focus-visibl
 </div></section>
 
 <section class="band"><div class="wrap card-standalone"><h2>프리미엄 카드 비교</h2>
-<p class="mute" style="margin:6px 0 0">위에는 고수 기준, 아래에는 내 카드 스펙을 입력해 비교할 수 있어요.</p>
-<div class="card-stack"><div class="card-side"><h3>고수 기준 카드 5장</h3><div id="expert-card-slots" class="card-entry-list"></div><div id="expert-grand" class="card-grand" aria-live="polite"></div><p class="small mute">PVE 기준 · 별 6개는 모두 파랑 세공 · 옵션이 여러 개 있는 칸은 그중 하나만 고르면 돼요. 카드를 고르면 고정 옵션 3개가 자동으로 들어가요(워 오브 킹즈는 아직 직접 입력). 고수 카드는 전부 7등급(최고) 기준이에요.</p></div>
-<div class="card-side"><h3>내 프리미엄 카드 5장</h3><div id="my-card-slots" class="card-entry-list"></div><div id="card-total" class="card-total" aria-live="polite"></div><div id="card-grand" class="card-grand" aria-live="polite"></div><button type="button" id="save-my-cards">내 카드 저장</button><span id="card-save-msg" class="small mute" aria-live="polite"></span></div></div>
-<div class="account-result"><b>카드 비교 결과</b><span class="small mute">내 카드를 고수 기준 카드와 같은 이름끼리 비교해요.</span><div id="cmp-result"></div><div class="legendc"><span style="color:#1769d2">■ 파랑: 기준 충족/초과</span><span style="color:#d62828">■ 빨강: 기준 미달</span></div></div></div></section>
+<p class="mute" style="margin:6px 0 0">위에는 내 카드 스펙을 입력하고, 아래의 기준 카드와 비교할 수 있어요.</p>
+<div class="card-stack"><div class="card-side"><h3>내 카드</h3><div id="my-card-slots" class="card-entry-list"></div><div id="card-total" class="card-total" aria-live="polite"></div><div id="card-grand" class="card-grand" aria-live="polite"></div><button type="button" id="save-my-cards">내 카드 저장</button><span id="card-save-msg" class="small mute" aria-live="polite"></span></div>
+<div class="card-side"><h3>기준 카드</h3><div id="expert-card-slots" class="card-entry-list"></div><div id="expert-grand" class="card-grand" aria-live="polite"></div><p class="small mute">PVE 기준 · 별 6개는 모두 파랑 세공 · 옵션이 여러 개 있는 칸은 그중 하나만 고르면 돼요. 카드를 고르면 고정 옵션 3개가 자동으로 들어가요(워 오브 킹즈는 아직 직접 입력). 기준 카드는 전부 7등급(최고) 기준이에요.</p></div></div>
+<div class="account-result"><b>카드 비교 결과</b><span class="small mute">내 카드를 기준 카드와 같은 이름끼리 비교해요.</span><div id="cmp-result"></div><div class="legendc"><span style="color:#1769d2">■ 파랑: 기준 충족/초과</span><span style="color:#d62828">■ 빨강: 기준 미달</span></div></div></div></section>
 
 <style>
 .io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.io.one{grid-template-columns:minmax(0,720px)}
@@ -418,7 +418,7 @@ function accountPanel(key,p,label){const pl=plan[key]||[],n=Math.max(3,pl.length
     <label>CTP 등급<select data-quality ${h.t?'':'disabled'}>${Object.entries(qualityLabel).map(([v,nm])=>`<option value="${v}"${h.q===v?' selected':''}>${nm}</option>`).join('')}</select></label>
     <div class="slot-actions"><button type="button" data-account-save="${i}"${c?'':' disabled'}>${pl[i]?'수정 저장':'세팅 저장'}</button><button type="button" data-account-clear="${i}">비우기</button></div></div>`}).join('');
   const list=pl.map((h,i)=>`<div class="account-item"><b>${i+1}. ${esc(h.c)}</b><span>${esc(h.u)}</span><span>${h.t?esc(h.t)+' · '+qualityLabel[h.q&&h.q.trim()?h.q:'normal']:'CTP 없음'}</span><span>역할: ${(h.roles||[]).map(r=>Object.fromEntries(ROLES)[r]).join(' · ')||'미지정'}</span></div>`).join('')||'<p class="empty">아직 저장한 캐릭터가 없어요.</p>';
-  return`<section class="account-box" data-account="${key}"><div class="account-head"><h3>${key.slice(1)}일차 · ${label}</h3><span class="small mute">저장하면 달력과 사용 횟수에 바로 반영돼요</span></div><div class="expert-box"><b>고수 기준</b><span class="small mute">${p.ic?'인피니트 챌린지 · 영웅 제한 없음':esc(p.label)} · 기준표 파일을 받으면 이 위치에 해당 날짜의 고수 기준이 표시됩니다. 현재는 기준표가 없어 임의의 기준이나 판정을 표시하지 않습니다.</span></div><h4 style="margin:12px 0 4px">내 캐릭터 세팅 · 최대 3명</h4><p class="small mute">CTP는 캐릭터당 하나라서, 같은 캐릭터를 배치한 다른 날에도 똑같이 적용돼요.</p><div class="account-slots">${slots}</div><div class="account-list">${list}</div><div class="account-result"><b>비교 결과</b><span class="small mute">고수 기준표 미등록 · 판정 대기</span><div class="legendc"><span style="color:#1769d2">■ 파랑: 기준 충족/초과</span><span style="color:#d62828">■ 빨강: 기준 미달</span></div></div></section>`}
+  return`<section class="account-box" data-account="${key}"><div class="account-head"><h3>${key.slice(1)}일차 · ${label}</h3><span class="small mute">저장하면 달력과 사용 횟수에 바로 반영돼요</span></div><div class="expert-box"><b>기준</b><span class="small mute">${p.ic?'인피니트 챌린지 · 영웅 제한 없음':esc(p.label)} · 기준표 파일을 받으면 이 위치에 해당 날짜의 기준이 표시됩니다. 현재는 기준표가 없어 임의의 기준이나 판정을 표시하지 않습니다.</span></div><h4 style="margin:12px 0 4px">내 캐릭터 세팅 · 최대 3명</h4><p class="small mute">CTP는 캐릭터당 하나라서, 같은 캐릭터를 배치한 다른 날에도 똑같이 적용돼요.</p><div class="account-slots">${slots}</div><div class="account-list">${list}</div><div class="account-result"><b>비교 결과</b><span class="small mute">기준표 미등록 · 판정 대기</span><div class="legendc"><span style="color:#1769d2">■ 파랑: 기준 충족/초과</span><span style="color:#d62828">■ 빨강: 기준 미달</span></div></div></section>`}
 
 // 이미지 선택창
 let pk=null;
@@ -544,7 +544,7 @@ function syncFixed(entry){syncHeads(entry);const name=entry.querySelector('[data
   else{if(inp.dataset.auto==='1'){inp.value='';delete inp.dataset.auto}inp.readOnly=false}})}
 function expertFixedHtml(name){const fx=CARD_FIXED[name];if(!fx)return'';
  return`<div class="card-section">고정 옵션(7등급)</div><div class="fixbox">${fx.map((o,j)=>`<div class="fl"><span class="b">·</span><span>${esc(o)} ${fmtN(fixedRate(j,7))}%</span></div>`).join('')}</div>`}
-// 고수 기준 카드(PVE): 고정 4장 + 선택 1장. 4성=발동 옵션 칸, 5성, 6성 / PROC=발동 옵션, FREE=자유, 배열=그중 하나, null=기준 없음
+// 기준 카드(PVE): 고정 4장 + 선택 1장. 4성=발동 옵션 칸, 5성, 6성 / PROC=발동 옵션, FREE=자유, 배열=그중 하나, null=기준 없음
 const EXKEY='mff-ab-expert-v1';let exState={pick:'',sel:{},grade:7};try{exState=Object.assign({pick:'',sel:{},grade:7},JSON.parse(localStorage.getItem(EXKEY)||'{}'))}catch(e){}
 const EX_FIXED=['퓨처파이트 퍼스트: 루나 스노우','퓨처파이트 퍼스트: 화이트 폭스','왓 이프? 고스트 라이더 (2018) #1','판타스틱 4 (1961) #49'];
 const EX_PICK=['마블 좀비스 리턴 (2009) #1','가디언즈 오브 갤럭시: 베스트 스토리 에버 (2015) #1','올-뉴, 올-디프런트 어벤져스 (2015) #1'];
@@ -577,7 +577,7 @@ function exRefine(name,j){const spec=EX_REFINE[j];
 }
 function refineHtml(name){const rate=exRate().toFixed(1);
  return`<div class="card-section">세공 옵션(7등급)</div><div class="fixbox card-refine-grid">${EX_REFINE.map((_,j)=>{const r=exRefine(name,j);
-  const c=r.kind==='fixed'?`<span>${esc(r.v)} (${rate}%)</span>`:`<select data-ex-sel="${esc(name)}|r${j+1}" aria-label="고수 ${j+1}번 별 세공 옵션"><option value="">옵션 선택 (${r.list.length}개 중 1)</option>${r.list.map(n=>`<option value="${esc(n)}"${n===r.v?' selected':''}>${esc(n)} (${rate}%)</option>`).join('')}</select>`;
+  const c=r.kind==='fixed'?`<span>${esc(r.v)} (${rate}%)</span>`:`<select data-ex-sel="${esc(name)}|r${j+1}" aria-label="기준 ${j+1}번 별 세공 옵션"><option value="">옵션 선택 (${r.list.length}개 중 1)</option>${r.list.map(n=>`<option value="${esc(n)}"${n===r.v?' selected':''}>${esc(n)} (${rate}%)</option>`).join('')}</select>`;
   return`<div class="fl${r.kind==='fixed'?'':' sel'}"><span class="b">·</span>${c}</div>`}).join('')}</div>`}
 const exLabel=n=>n.startsWith('발동 확률')?'발동 옵션':n;
 function renderExpert(){
@@ -592,13 +592,13 @@ function renderExpert(){
   const rows=[4,5,6].map(st=>{const r=exResolve(name,st);let c;
    if(r.kind==='none')c='<div class="fl"><span class="b">·</span><span class="small mute">기준 없음 (자유)</span></div>';
    else if(r.kind==='fixed'){const h=CARD_DATA[name][st].find(o=>o[0]===r.v);c=`<div class="fl"><span class="b">·</span><span>${esc(exText(h[0],h[1]))}</span></div>`}
-   else c=`<div class="fl sel"><span class="b">·</span><select data-ex-sel="${esc(name)}|${st}" aria-label="고수 추가 옵션 ${st-3}"><option value="">옵션 선택 (${r.list.length}개 중 1)</option>${r.list.map(n=>{const h=CARD_DATA[name][st].find(o=>o[0]===n);return`<option value="${esc(n)}"${n===r.v?' selected':''}>${esc(exText(h[0],h[1]))}</option>`}).join('')}</select></div>`;
+   else c=`<div class="fl sel"><span class="b">·</span><select data-ex-sel="${esc(name)}|${st}" aria-label="기준 추가 옵션 ${st-3}"><option value="">옵션 선택 (${r.list.length}개 중 1)</option>${r.list.map(n=>{const h=CARD_DATA[name][st].find(o=>o[0]===n);return`<option value="${esc(n)}"${n===r.v?' selected':''}>${esc(exText(h[0],h[1]))}</option>`}).join('')}</select></div>`;
    return c}).join('');
   return`<div class="card-entry expert" data-ex-slot="${i}">${head}${pickSel}<div class="card-art">${artHtml(name)}</div><div class="card-name">${esc(name)}</div><div class="card-section">세공 6단계</div>${stars}${expertFixedHtml(name)}<div class="card-section">추가 옵션(7등급)</div><div class="fixbox">${rows}</div>${refineHtml(name)}</div>`;
  }).join('');
  updateTotals();
 }
-// 내 카드 vs 고수 기준 비교
+// 내 카드 vs 기준 비교
 function updateCompare(){
  const host=document.getElementById('cmp-result');if(!host)return;
  const mine={};document.querySelectorAll('#my-card-slots [data-card-entry]').forEach(en=>{const n=en.querySelector('[data-card-name]').value;if(n)mine[n]=en});
@@ -751,8 +751,8 @@ function lockCard(entry){
  if(!has){entry.querySelectorAll('.star-color-picks').forEach(g=>{g.hidden=true});
   entry.querySelector('.card-picked').textContent='카드를 먼저 선택하면 아래 항목을 고를 수 있어요'}
 }
-// 총합 본문 생성. ref(고수 총합)가 있으면 각 줄에 (내 수치 − 고수 수치) 차이를 붙임
-// 총합 본문 생성. ref(고수 총합)가 있으면 각 줄에 (내 수치 − 고수 수치) 차이를 붙임
+// 총합 본문 생성. ref(기준 총합)가 있으면 각 줄에 (내 수치 − 기준 수치) 차이를 붙임
+// 총합 본문 생성. ref(기준 총합)가 있으면 각 줄에 (내 수치 − 기준 수치) 차이를 붙임
 function totalsBody(tot,procs,ref){
  const names=Object.keys(tot);
  const known=new Set(TOTAL_GROUPS.flatMap(g=>g[1])),other=[...new Set([...names,...Object.keys(ref||{})])].filter(n=>!known.has(n));
@@ -764,12 +764,12 @@ function totalsBody(tot,procs,ref){
   return`<div class="gr"><span>${esc(n)}<small>${esc(parts)}</small></span><b>+${fmtN(t.v)}%${df}</b></div>`};
  const sec=([label,list])=>`<div class="gh">${label}</div><div class="gg">${list.map(row).join('')}</div>`;
  const pk=Object.keys(procs);
- const procHtml=`<div class="gh">발동 효과</div>`+(pk.length?`<ul class="gp">${pk.map(t=>`<li>${esc(t)}${procs[t]>1?` × ${procs[t]}`:''}</li>`).join('')}</ul>`:'<p class="empty">추가 옵션에서 발동 효과를 고르면 여기에 표시돼요.</p>');
+ const procHtml=`<div class="gh">발동 효과</div>`+(pk.length?pk.map(t=>`<div class="gr"><span>${esc(t)}</span>${procs[t]>1?`<b>× ${procs[t]}</b>`:''}</div>`).join(''):'<p class="empty">추가 옵션에서 발동 효과를 고르면 여기에 표시돼요.</p>');
  const cols=[sec(TOTAL_GROUPS[0]),sec(TOTAL_GROUPS[1]),sec(TOTAL_GROUPS[2])+procHtml+(other.length?sec(['기타 (분류 밖 항목)',other]):'')];
  const body=`<div class="gcols">${cols.map(c=>`<div class="gcol">${c}</div>`).join('')}</div>`;
  return body;
 }
-// 고수 기준 총합: 별 전부 파랑(세트 효과) + 고정 옵션 + 정해진/고른 추가 옵션 + 세공
+// 기준 총합: 별 전부 파랑(세트 효과) + 고정 옵션 + 정해진/고른 추가 옵션 + 세공
 function expertTotals(){
  const tot={},procs={};let unset=0;
  const add=(name,v,src)=>{const t=tot[name]||(tot[name]={v:0,src:{}});t.v+=v;t.src[src]=(t.src[src]||0)+v};
@@ -831,7 +831,7 @@ function updateTotals(){
  let warn='';
  if(noGrade)warn+=`<p class="gw">카드 등급을 고르지 않은 카드의 세공·고정 옵션 ${noGrade}개는 수치를 알 수 없어 합계에서 뺐어요.</p>`;
  if(skipFixed.length)warn+=`<p class="gw">고정 옵션 중 "${esc(skipFixed.join('", "'))}" 은(는) 숫자를 읽지 못해 뺐어요. "공격력 5.4%" 형식으로 적으면 합산돼요.</p>`;
- host.innerHTML=`<h4>내 카드 능력치 총합</h4><div class="gsub">카드 ${picked}/5장 · 능력치 ${names.length}종 적용 중 · ( ) 안은 고수 기준과의 차이 (내 수치 − 고수 수치)</div>${body}${warn}${ex.unset?`<p class="gw">고수 기준 옵션을 아직 고르지 않은 칸 ${ex.unset}개는 차이 계산에서 빠져 있어요.</p>`:''}`;
+ host.innerHTML=`<h4>내 카드 능력치 총합</h4><div class="gsub">카드 ${picked}/5장 · 능력치 ${names.length}종 적용 중 · ( ) 안은 기준과의 차이 (내 수치 − 기준 수치)</div>${body}${warn}${ex.unset?`<p class="gw">기준 옵션을 아직 고르지 않은 칸 ${ex.unset}개는 차이 계산에서 빠져 있어요.</p>`:''}`;
  renderExpertTotals(ex);
  updateCompare();
 }
@@ -991,11 +991,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(
   const s0=recSetup(item,key,p),t=ctpOf(name);
   plan[key]=[...pl,{c:name,u:s0?s0.u:item.m[0].name,t,q:t?(qualityOf(name)||'normal'):'',roles:s0?s0.roles:[]}];save();all()});
 
-// ---- 백업 / 복원 (배치 + 내 프리미엄 카드 + 고수 카드 설정) ----
+// ---- 백업 / 복원 (배치 + 내 프리미엄 카드 + 기준 카드 설정) ----
 const backupData=()=>({app:'mff-ab',v:1,saved:new Date().toISOString(),plan,cards:myCards,expert:exState});
 function renderBk(){const box=$('bk');if(!box)return;
   box.innerHTML=`<details style="margin-top:24px"><summary class="small mute" style="cursor:pointer;min-height:32px">백업 · 복원</summary>
-  <p class="small mute">28일 배치, 내 프리미엄 카드, 고수 카드 설정을 저장해요. 캐릭터 이미지는 포함되지 않아요.</p>
+  <p class="small mute">28일 배치, 내 프리미엄 카드, 기준 카드 설정을 저장해요. 캐릭터 이미지는 포함되지 않아요.</p>
   <p><button type="button" id="bkdl">백업 파일 내려받기</button> <button type="button" id="bkcp">백업 코드 복사</button> <span class="small mute" id="bkmsg"></span></p>
   <p class="small mute" style="margin-top:14px">복원할 백업 파일을 고르거나, 코드를 아래에 붙여넣으세요.</p>
   <input type="file" id="bkfile" accept=".json,application/json" aria-label="백업 파일 선택">
