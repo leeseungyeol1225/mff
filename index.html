@@ -126,7 +126,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cell:focus-visibl
 .card-refine-row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px;align-items:center}
 .card-refine-row b{font-size:12px}.card-refine-row select{min-width:0;width:100%;min-height:38px;border:1px solid var(--line);border-radius:7px;padding:6px;background:var(--bg);color:var(--ink)}
 .card-entry textarea{width:100%;min-height:48px;resize:vertical;border:1px solid var(--line);border-radius:7px;padding:7px;background:var(--bg);color:var(--ink);font:13px/1.4 inherit}
-.card-entry .card-section{font-size:12px;font-weight:700;margin-top:3px}
+.card-entry .card-section{font-size:16px;font-weight:800;margin-top:8px}
+.card-entry .card-name{font-size:16px;font-weight:800;color:var(--ink);text-align:center;line-height:1.35;margin-top:8px}
+.fixbox{display:grid;gap:3px;border:2px solid var(--line);border-radius:8px;background:var(--card);padding:6px 10px}
+.fixbox .fl{display:flex;align-items:flex-start;gap:7px;font-size:14px;font-weight:700;line-height:1.4;padding:3px 0;margin:0}
+.fixbox .fl .b{flex:none}.fixbox .fl.sel .b{line-height:38px}
+.fixbox .fx{flex:1;min-width:0}
+.fixbox input,.card-entry .fixbox input{flex:1;min-width:0;width:100%;min-height:0;height:auto;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:14px;line-height:1.4;padding:0}
+.fixbox input:not([readonly]),.card-entry .fixbox input:not([readonly]){border-bottom:1px dashed var(--mute)}
+.fixbox select{flex:1;min-width:0;width:100%;min-height:38px;font-size:13px;font-weight:400;border:1px solid var(--line);border-radius:7px;padding:6px;background:var(--bg);color:var(--ink)}
+.fixbox .fx select{flex:none}.fixbox .ex-full{display:block;font-weight:400}.fixbox .ex-full:empty{display:none}
 .account-slot{display:flex;flex-direction:column;gap:9px;background:var(--card);padding:12px}
 .account-slot .slot-title{font-size:18px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:8px}.role-picker{border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--bg)}.role-heading{font-size:13px;font-weight:700;margin-bottom:7px}.role-options{display:flex;gap:12px;flex-wrap:wrap}.role-options label{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;cursor:pointer}.role-options input{width:16px;height:16px;min-height:0;accent-color:var(--accent)}
 .account-slot label{display:grid;gap:5px;font-size:13px;font-weight:700}
@@ -150,7 +159,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cell:focus-visibl
 
 <section class="band"><div class="wrap card-standalone"><h2>프리미엄 카드 비교</h2>
 <p class="mute" style="margin:6px 0 0">위에는 고수 기준, 아래에는 내 카드 스펙을 입력해 비교할 수 있어요.</p>
-<div class="card-stack"><div class="card-side"><h3>고수 기준 카드 5장</h3><div id="expert-card-slots" class="card-entry-list"></div><div id="expert-grand" class="card-grand" aria-live="polite"></div><p class="small mute">PVE 기준 · 별 6개는 모두 파랑 세공 · 옵션이 여러 개 있는 칸은 그중 하나만 고르면 돼요. 고정 옵션 기준은 추후 추가돼요. 고수 카드는 전부 7등급(최고) 기준이에요.</p></div>
+<div class="card-stack"><div class="card-side"><h3>고수 기준 카드 5장</h3><div id="expert-card-slots" class="card-entry-list"></div><div id="expert-grand" class="card-grand" aria-live="polite"></div><p class="small mute">PVE 기준 · 별 6개는 모두 파랑 세공 · 옵션이 여러 개 있는 칸은 그중 하나만 고르면 돼요. 카드를 고르면 고정 옵션 3개가 자동으로 들어가요(워 오브 킹즈는 아직 직접 입력). 고수 카드는 전부 7등급(최고) 기준이에요.</p></div>
 <div class="card-side"><h3>내 프리미엄 카드 5장</h3><div id="my-card-slots" class="card-entry-list"></div><div id="card-total" class="card-total" aria-live="polite"></div><div id="card-grand" class="card-grand" aria-live="polite"></div><button type="button" id="save-my-cards">내 카드 저장</button><span id="card-save-msg" class="small mute" aria-live="polite"></span></div></div>
 <div class="account-result"><b>카드 비교 결과</b><span class="small mute">내 카드를 고수 기준 카드와 같은 이름끼리 비교해요.</span><div id="cmp-result"></div><div class="legendc"><span style="color:#1769d2">■ 파랑: 기준 충족/초과</span><span style="color:#d62828">■ 빨강: 기준 미달</span></div></div></div></section>
 
@@ -192,6 +201,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cell:focus-visibl
 </div></section>
 
 <section class="band"><div class="wrap" id="xfer"></div>
+<div class="wrap" id="bk"></div>
 <!-- 캐릭터·유니폼 속성 데이터: shield-archive (github.com/milas-ai/shield-archive, GPL-3.0) v1.5.1 --></section>
 
 <style>
@@ -281,6 +291,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cell:focus-visibl
 .cfb{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;margin-top:8px;padding:6px 10px;text-align:left;font-weight:500;font-size:14px;line-height:1.35}
 .cfb b{display:block;font-size:15px}.cfb small{display:block;color:inherit;opacity:.8;font-size:12px}
 .cfb.no{background:var(--bg);color:var(--ink)}
+.recs{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.recs h5{margin:0 0 4px;font-size:13px;color:var(--mute)}
+.rec{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;margin-top:6px;padding:4px 10px 4px 4px;text-align:left;font-weight:500;font-size:14px;line-height:1.3;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.rec:hover{border-color:var(--mute)}.rec small{display:block;color:var(--mute);font-size:12px;font-weight:400}.rec em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
+#bk textarea{width:100%;min-height:70px;font:13px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:inherit;margin-top:6px}
 </style>
 <script>
 {
@@ -351,7 +365,7 @@ const tpHtml=key=>{const pl=plan[key]||[];if(!pl.length)return`<div class="tpn">
 const lbl=p=>p.ic?'인피니트 챌린지':p.label;
 const cnt=p=>p.ic?'':`<span class="ct">${count(p)}</span>명`;
 function renderToday(){const n=sel,d=DAYS[n-1];
-  const ph=(cls,k,p,key)=>`<div class="ph ${cls}"><div class="k">${k}</div><div class="c">${esc(lbl(p))}</div><div class="small">${p.ic?'영웅 조건 없음':'조건에 맞는 캐릭터 '+cnt(p)}</div>${p.ic?'':tpHtml(key)}</div>`;
+  const ph=(cls,k,p,key)=>`<div class="ph ${cls}"><div class="k">${k}</div><div class="c">${esc(lbl(p))}</div><div class="small">${p.ic?'영웅 조건 없음':'조건에 맞는 캐릭터 '+cnt(p)+' · 배치 '+(plan[key]||[]).length+'/'+MAX}</div>${p.ic?'':tpHtml(key)+recHtml(key,p)}</div>`;
   $('nav').innerHTML=`<button type="button" data-o="-1" aria-label="이전 일차">◀ 이전</button><b>${n}일차</b><button type="button" data-o="1" aria-label="다음 일차">다음 ▶</button>${n===todayDay()?'<span class="small mute">오늘</span>':'<button type="button" data-today aria-label="오늘 일차로 이동">오늘로</button>'}`;
   $('today').innerHTML=d.i?ph('i','인피니트 챌린지 · 극한+레전드',d.i,'I'+n):ph('e','극한',d.e,'E'+n)+ph('l','레전드',d.l,'L'+n)}
 function renderCal(){let h='';
@@ -494,6 +508,42 @@ const TOTAL_GROUPS=[
  ['방어',['회피율 상승','모든 일반 방어력 상승','생명력 상승','물리 방어력 상승','에너지 방어력 상승','회복률 상승','모든 저항력 상승','화염 저항력 상승','냉기 저항력 상승','전기 저항력 상승','독 저항력 상승','정신 저항력 상승']],
  ['상태 이상',['이동 속도 상승','스킬 재사용 시간 감소','상태 이상 지속시간 감소']]];
 const fmtN=v=>String(Number(v.toFixed(2)));
+// 프리미엄 카드별 고정 옵션 3개 (워 오브 킹즈는 아직 미등록). 1·2번은 세공 옵션과 같은 수치(등급별: 7등급 11%, 아래로 0.5%씩), 3번은 항상 5.1%
+const FIXED_LAST=5.1;
+const CARD_FIXED={
+ "판타스틱 4 (1961) #49":["모든 일반 공격력 상승", "모든 일반 방어력 상승", "스킬 재사용 시간 감소"],
+ "마블 좀비스 리턴 (2009) #1":["모든 일반 공격력 상승", "생명력 상승", "회피 무시"],
+ "왓 이프? 고스트 라이더 (2018) #1":["에너지 공격력 상승", "물리 공격력 상승", "모든 일반 방어력 상승"],
+ "퓨처파이트 퍼스트: 화이트 폭스":["모든 일반 공격력 상승", "방어 무시", "치명타 피해율 상승"],
+ "퓨처파이트 퍼스트: 루나 스노우":["에너지 공격력 상승", "모든 일반 공격력 상승", "치명타율 상승"],
+ "퓨처파이트 퍼스트: 크레센트 & 이오":["모든 일반 공격력 상승", "모든 일반 방어력 상승", "생명력 상승"],
+ "뉴 어벤져스 #9":["방어 무시", "생명력 상승", "치명타 피해율 상승"],
+ "블랙 팬서 #166":["모든 일반 공격력 상승", "스킬 재사용 시간 감소", "치명타 피해율 상승"],
+ "블랙 팬서 #35":["물리 공격력 상승", "방어 무시", "스킬 재사용 시간 감소"],
+ "로키 (2010) #1":["스킬 재사용 시간 감소", "공격 속도 상승", "방어 무시"],
+ "로키 (2004) #2":["에너지 공격력 상승", "방어 무시", "스킬 재사용 시간 감소"],
+ "블랙 위도우 (2016) #10":["스킬 재사용 시간 감소", "생명력 상승", "모든 일반 공격력 상승"],
+ "언빌리버블 그웬풀 (2016) #17":["스킬 재사용 시간 감소", "생명력 상승", "방어 무시"],
+ "어벤져스 오리진: 퀵실버 & 스칼렛 위치 (2013) #1":["생명력 상승", "방어 무시", "모든 일반 공격력 상승"],
+ "어메이징 스파이더맨 (1999) #605":["모든 일반 공격력 상승", "방어 무시", "공격 속도 상승"],
+ "언캐니 어벤져스 (2015) #14":["모든 일반 공격력 상승", "스킬 재사용 시간 감소", "방어 무시"],
+ "가디언즈 오브 갤럭시: 베스트 스토리 에버 (2015) #1":["생명력 상승", "모든 일반 공격력 상승", "공격 속도 상승"],
+ "올-뉴, 올-디프런트 어벤져스 (2015) #1":["물리 공격력 상승", "에너지 공격력 상승", "모든 일반 공격력 상승"],
+ "가디언즈 오브 더 갤럭시 (2013) #7":["방어 무시", "에너지 공격력 상승", "모든 일반 방어력 상승"],
+ "어메이징 스파이더맨 (2014) #13":["방어 무시", "스킬 재사용 시간 감소", "모든 일반 공격력 상승"],
+ "캡틴 아메리카 (1968) #109":["물리 공격력 상승", "물리 방어력 상승", "모든 일반 방어력 상승"],
+ "어벤져스 (1963) #12":["스킬 재사용 시간 감소", "물리 공격력 상승", "모든 일반 공격력 상승"]
+};
+const fixedRate=(j,grade)=>j===2?FIXED_LAST:cardRefineValue(Number(grade)||7);
+const fixedLine=(name,j,grade)=>{const o=CARD_FIXED[name][j];return j<2&&!grade?`${o} (카드 등급을 고르면 수치가 나와요)`:`${o} ${fmtN(fixedRate(j,grade))}%`};
+function syncHeads(entry){const g=entry.querySelector('[data-card-grade]').value;
+ entry.querySelectorAll('[data-gh]').forEach(h=>{h.textContent=`${h.dataset.gh}(${g?g+'등급':'등급 미선택'})`})}
+function syncFixed(entry){syncHeads(entry);const name=entry.querySelector('[data-card-name]').value,reg=CARD_FIXED[name],g=entry.querySelector('[data-card-grade]').value;
+ entry.querySelectorAll('[data-fixed]').forEach(inp=>{const j=+inp.dataset.fixed.split('-')[1];
+  if(reg){inp.value=fixedLine(name,j,g);inp.readOnly=true;inp.dataset.auto='1'}
+  else{if(inp.dataset.auto==='1'){inp.value='';delete inp.dataset.auto}inp.readOnly=false}})}
+function expertFixedHtml(name){const fx=CARD_FIXED[name];if(!fx)return'';
+ return`<div class="card-section">고정 옵션(7등급)</div><div class="fixbox">${fx.map((o,j)=>`<div class="fl"><span class="b">·</span><span>${esc(o)} ${fmtN(fixedRate(j,7))}%</span></div>`).join('')}</div>`}
 // 고수 기준 카드(PVE): 고정 4장 + 선택 1장. 4성=발동 옵션 칸, 5성, 6성 / PROC=발동 옵션, FREE=자유, 배열=그중 하나, null=기준 없음
 const EXKEY='mff-ab-expert-v1';let exState={pick:'',sel:{},grade:7};try{exState=Object.assign({pick:'',sel:{},grade:7},JSON.parse(localStorage.getItem(EXKEY)||'{}'))}catch(e){}
 const EX_FIXED=['퓨처파이트 퍼스트: 루나 스노우','퓨처파이트 퍼스트: 화이트 폭스','왓 이프? 고스트 라이더 (2018) #1','판타스틱 4 (1961) #49'];
@@ -526,9 +576,9 @@ function exRefine(name,j){const spec=EX_REFINE[j];
  const cur=exState.sel[name+'|r'+(j+1)];return{kind:'choice',list:spec,v:spec.includes(cur)?cur:''};
 }
 function refineHtml(name){const rate=exRate().toFixed(1);
- return`<div class="card-section">세공 옵션 <span class="small mute">7등급(최고) · ${rate}%</span></div><div class="card-refine-grid">${EX_REFINE.map((_,j)=>{const r=exRefine(name,j);
-  const c=r.kind==='fixed'?`<div class="ex-fixed">${esc(r.v)} (${rate}%)</div>`:`<select data-ex-sel="${esc(name)}|r${j+1}" aria-label="고수 ${j+1}번 별 세공 옵션"><option value="">옵션 선택 (${r.list.length}개 중 1)</option>${r.list.map(n=>`<option value="${esc(n)}"${n===r.v?' selected':''}>${esc(n)} (${rate}%)</option>`).join('')}</select>`;
-  return`<div class="card-refine-row"><b>${j+1}번 별</b>${c}</div>`}).join('')}</div>`}
+ return`<div class="card-section">세공 옵션(7등급)</div><div class="fixbox card-refine-grid">${EX_REFINE.map((_,j)=>{const r=exRefine(name,j);
+  const c=r.kind==='fixed'?`<span>${esc(r.v)} (${rate}%)</span>`:`<select data-ex-sel="${esc(name)}|r${j+1}" aria-label="고수 ${j+1}번 별 세공 옵션"><option value="">옵션 선택 (${r.list.length}개 중 1)</option>${r.list.map(n=>`<option value="${esc(n)}"${n===r.v?' selected':''}>${esc(n)} (${rate}%)</option>`).join('')}</select>`;
+  return`<div class="fl${r.kind==='fixed'?'':' sel'}"><span class="b">·</span>${c}</div>`}).join('')}</div>`}
 const exLabel=n=>n.startsWith('발동 확률')?'발동 옵션':n;
 function renderExpert(){
  const host=document.getElementById('expert-card-slots');if(!host)return;
@@ -536,15 +586,15 @@ function renderExpert(){
  host.innerHTML=slots.map((name,i)=>{
   const isPick=i===4;
   const head=`<div class="card-num">카드 ${i+1} · ${isPick?'선택 (3장 중 1장)':'필수'}</div>`;
-  const pickSel=isPick?`<label>카드<select data-ex-pick><option value="">카드 선택</option>${EX_PICK.map(n=>`<option value="${esc(n)}"${n===name?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:`<div class="card-picked" style="font-weight:700">${esc(name)}</div>`;
+  const pickSel=isPick?`<label>카드<select data-ex-pick><option value="">카드 선택</option>${EX_PICK.map(n=>`<option value="${esc(n)}"${n===name?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:'';
   if(!name)return`<div class="card-entry expert" data-ex-slot="${i}">${head}${pickSel}<p class="small mute">필수 카드 4장 외에 한 장을 골라주세요.</p></div>`;
   const stars=`<div class="card-stars">${[1,2,3,4,5,6].map(j=>`<div class="card-star"><span class="star-mark" style="color:#2878e5" aria-label="${j}번 별 파랑">★</span></div>`).join('')}</div>`;
   const rows=[4,5,6].map(st=>{const r=exResolve(name,st);let c;
-   if(r.kind==='none')c='<span class="small mute">기준 없음 (자유)</span>';
-   else if(r.kind==='fixed'){const h=CARD_DATA[name][st].find(o=>o[0]===r.v);c=`<div class="ex-fixed">${esc(exText(h[0],h[1]))}</div>`}
-   else c=`<select data-ex-sel="${esc(name)}|${st}" aria-label="고수 추가 옵션 ${st-3}"><option value="">옵션 선택 (${r.list.length}개 중 1)</option>${r.list.map(n=>{const h=CARD_DATA[name][st].find(o=>o[0]===n);return`<option value="${esc(n)}"${n===r.v?' selected':''}>${esc(exText(h[0],h[1]))}</option>`}).join('')}</select>`;
-   return`<div><span class="ex-lab">추가 옵션 ${st-3}</span>${c}</div>`}).join('');
-  return`<div class="card-entry expert" data-ex-slot="${i}">${head}${pickSel}<div class="card-art">${artHtml(name)}</div><div class="card-section">별 6개 세공 색상 · 전부 파랑</div>${stars}<div class="card-section">꼭 뽑아야 하는 추가 옵션</div><div class="card-extra">${rows}</div>${refineHtml(name)}</div>`;
+   if(r.kind==='none')c='<div class="fl"><span class="b">·</span><span class="small mute">기준 없음 (자유)</span></div>';
+   else if(r.kind==='fixed'){const h=CARD_DATA[name][st].find(o=>o[0]===r.v);c=`<div class="fl"><span class="b">·</span><span>${esc(exText(h[0],h[1]))}</span></div>`}
+   else c=`<div class="fl sel"><span class="b">·</span><select data-ex-sel="${esc(name)}|${st}" aria-label="고수 추가 옵션 ${st-3}"><option value="">옵션 선택 (${r.list.length}개 중 1)</option>${r.list.map(n=>{const h=CARD_DATA[name][st].find(o=>o[0]===n);return`<option value="${esc(n)}"${n===r.v?' selected':''}>${esc(exText(h[0],h[1]))}</option>`}).join('')}</select></div>`;
+   return c}).join('');
+  return`<div class="card-entry expert" data-ex-slot="${i}">${head}${pickSel}<div class="card-art">${artHtml(name)}</div><div class="card-name">${esc(name)}</div><div class="card-section">세공 6단계</div>${stars}${expertFixedHtml(name)}<div class="card-section">추가 옵션(7등급)</div><div class="fixbox">${rows}</div>${refineHtml(name)}</div>`;
  }).join('');
  updateTotals();
 }
@@ -588,6 +638,7 @@ function updateEffects(){const sum={pierce:0,focus:0,resist:0};
   const hasCard=!!entry.querySelector('[data-card-name]').value;
   const colors=Array.from(entry.querySelectorAll('[data-star-box]'),b=>hasCard?(b.querySelector('[data-star-color][aria-pressed="true"]')?.dataset.color||''):'');
   const e=cardEffect(colors),done=colors.filter(Boolean).length;
+  const sg=entry.querySelector('[data-stage]');if(sg)sg.textContent=`세공 ${done}단계`;
   for(const k in sum)sum[k]+=e[k];
   entry.querySelector('[data-effect]').innerHTML=`<strong>카드 효과 · 세공 ${done}/6</strong>${effectLines(e)}<small>관통 = 세공 보너스 ${e.bonus}% + 파랑 세트 ${e.blue}%</small>`});
  document.getElementById('card-total').innerHTML=`<strong>카드 5장 세공 효과 합계</strong>${effectLines(sum)}`;updateTotals()}
@@ -601,7 +652,7 @@ const artHtml=name=>CARD_IMG[name]?`<img src="${CARD_IMG[name]}" alt="${esc(name
 function extraHtml(i,name,chosen){const card=CARD_DATA[name];
  if(!card)return`<span class="small mute">${CARD_NAMES.includes(name)?'이 카드의 추가 옵션 자료는 아직 없어요.':'카드를 선택하면 옵션이 나와요.'}</span>`;
  return['4','5','6'].map(star=>{const cur=chosen[star]||'',hit=card[star].find(o=>o[0]===cur);
-  return`<div><select data-extra-option="${star}" aria-label="추가 옵션 ${star-3}"><option value="">옵션 선택</option>${card[star].map(([n,v])=>`<option value="${esc(n)}"${n===cur?' selected':''}>${esc(exText(n,v))}</option>`).join('')}</select><small class="ex-full">${hit&&!hit[1]?esc(hit[0]):''}</small></div>`}).join('')}
+  return`<div class="fl sel"><span class="b">·</span><div class="fx"><select data-extra-option="${star}" aria-label="추가 옵션 ${star-3}"><option value="">옵션 선택</option>${card[star].map(([n,v])=>`<option value="${esc(n)}"${n===cur?' selected':''}>${esc(exText(n,v))}</option>`).join('')}</select><small class="ex-full">${hit&&!hit[1]?esc(hit[0]):''}</small></div></div>`}).join('')}
 function renderMyCards(){
  const host=document.getElementById('my-card-slots');if(!host)return;
  host.innerHTML=Array.from({length:5},(_,i)=>{
@@ -610,19 +661,19 @@ function renderMyCards(){
   return `<div class="card-entry" data-card-entry="${i}">
    <div class="card-num" style="display:flex;justify-content:space-between;align-items:center;gap:8px">카드 ${i+1}<select data-swap="${i}" aria-label="카드 ${i+1} 위치 변경" style="min-height:32px;font-size:13px;max-width:140px"><option value="">위치 변경</option>${[0,1,2,3,4].filter(k=>k!==i).map(k=>`<option value="${k}">${k+1}번 카드와 교환</option>`).join('')}</select></div>
     <div class="card-art" data-card-art>${artHtml(c.name)}</div>
-   <label>카드<select data-card-name="${i}"><option value="">카드 선택</option>${CARD_NAMES.map(n=>`<option value="${esc(n)}"${n===c.name?' selected':''}>${esc(n)}</option>`).join('')}</select><small class="card-picked">${CARD_NAMES.includes(c.name)?esc(c.name):''}</small></label>
+   <label>카드<select data-card-name="${i}"><option value="">카드 선택</option>${CARD_NAMES.map(n=>`<option value="${esc(n)}"${n===c.name?' selected':''}>${esc(n)}</option>`).join('')}</select><small class="card-picked"></small></label>
    <label>카드 등급<select data-card-grade="${i}"><option value="">등급 선택</option>${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${String(c.grade||'')===String(n)?' selected':''}>${n}등급</option>`).join('')}</select></label>
-   <div class="card-section">고정 능력치 3개</div>
-   <div class="card-stat-grid">${[0,1,2].map(j=>`<label>고정 옵션 ${j+1}<input data-fixed="${i}-${j}" value="${esc(fixed[j]||'')}" placeholder="카드별 고정 옵션 (추후 등록)"></label>`).join('')}</div>
-   <div class="card-section">추가 옵션</div>
-   <div class="card-extra" data-extra>${extraHtml(i,c.name,c.extra||{})}</div>
-   <div class="card-section">별 6개 세공 색상</div>
+   <div class="card-section" data-gh="고정 옵션">고정 옵션(${grade?grade+'등급':'등급 미선택'})</div>
+   <div class="fixbox">${[0,1,2].map(j=>`<label class="fl"><span class="b">·</span><input aria-label="고정 옵션 ${j+1}" data-fixed="${i}-${j}"${CARD_FIXED[c.name]?' readonly data-auto="1"':''} value="${esc(CARD_FIXED[c.name]?fixedLine(c.name,j,grade):(fixed[j]||''))}" placeholder="이름 + 숫자 (예: 방어 무시 11%)"></label>`).join('')}</div>
+   <div class="card-section" data-gh="추가 옵션">추가 옵션(${grade?grade+'등급':'등급 미선택'})</div>
+   <div class="fixbox" data-extra>${extraHtml(i,c.name,c.extra||{})}</div>
+   <div class="card-section" data-stage>세공 ${stars.filter(Boolean).length}단계</div>
    <div class="card-stars">${Array.from({length:6},(_,j)=>{const selected=stars[j]||'';const colorMap={blue:'#2878e5',red:'#e04444',green:'#269b58'};return `<div class="card-star" data-star-box="${i}-${j}"><button type="button" class="star-open" data-star-open aria-expanded="false" aria-label="${j+1}번 별 색상 선택"><span class="star-mark" data-star-preview="${i}-${j}" style="color:${colorMap[selected]||'var(--mute)'}">★</span></button><div class="star-color-picks" role="group" aria-label="${j+1}번 별 세공 색상" hidden>${[['blue','파랑','#2878e5'],['red','빨강','#e04444'],['green','초록','#269b58']].map(([v,n,col])=>`<button type="button" class="star-color-choice" data-star-color="${i}-${j}" data-color="${v}" aria-label="${j+1}번 별 ${n}" aria-pressed="${selected===v}" style="color:${col}">★</button>`).join('')}<button type="button" class="star-color-choice none" data-star-color="${i}-${j}" data-color="" aria-pressed="${!selected}">해제</button></div></div>`}).join('')}</div>
    <div class="card-effect" data-effect aria-live="polite"></div>
-   <div class="card-section">세공 옵션 <span class="small mute">현재 카드 등급: ${grade?rate.toFixed(1)+'%':'등급을 먼저 선택하세요'}</span></div>
-   <div class="card-refine-grid">${Array.from({length:6},(_,j)=>{
+   <div class="card-section" data-gh="세공 옵션">세공 옵션(${grade?grade+'등급':'등급 미선택'})</div>
+   <div class="fixbox card-refine-grid">${Array.from({length:6},(_,j)=>{
     const old=refine[j],selected=old&&typeof old==='object'?old.option:(old||'');
-    return `<label class="card-refine-row"><b>${j+1}번 별</b><select data-refine-option="${i}-${j}" ${!stars[j]?'disabled':''}><option value="">${stars[j]?'옵션 선택':'세공 색상 먼저 선택'}</option>${CARD_REFINE_OPTIONS[j].map(opt=>`<option value="${esc(opt)}"${selected===opt?' selected':''}>${esc(opt)} (${rate.toFixed(1)}%)</option>`).join('')}</select></label>`;
+    return `<label class="fl sel"><span class="b">·</span><select data-refine-option="${i}-${j}" ${!stars[j]?'disabled':''}><option value="">${stars[j]?'옵션 선택':'세공 색상 먼저 선택'}</option>${CARD_REFINE_OPTIONS[j].map(opt=>`<option value="${esc(opt)}"${selected===opt?' selected':''}>${esc(opt)} (${rate.toFixed(1)}%)</option>`).join('')}</select></label>`;
    }).join('')}</div>
   </div>`;
  }).join('');
@@ -661,15 +712,14 @@ myCardHost?.addEventListener('click',e=>{
 });
 myCardHost?.addEventListener('change',e=>{
  const entry0=e.target.closest('[data-card-entry]');
- if(e.target.matches('[data-card-name]')){entry0.querySelector('.card-picked').textContent=e.target.value;entry0.querySelector('[data-card-art]').innerHTML=artHtml(e.target.value);entry0.querySelector('[data-extra]').innerHTML=extraHtml(+entry0.dataset.cardEntry,e.target.value,{});return}
+ if(e.target.matches('[data-card-name]')){if(e.target.value)entry0.querySelector('.card-picked').textContent='';entry0.querySelector('[data-card-art]').innerHTML=artHtml(e.target.value);entry0.querySelector('[data-extra]').innerHTML=extraHtml(+entry0.dataset.cardEntry,e.target.value,{});return}
  if(e.target.matches('[data-extra-option]')){const name=entry0.querySelector('[data-card-name]').value,hit=CARD_DATA[name][e.target.dataset.extraOption].find(o=>o[0]===e.target.value);
   e.target.nextElementSibling.textContent=hit&&!hit[1]?hit[0]:'';return}
 
  const grade=e.target.closest('[data-card-grade]');if(!grade)return;
  const entry=e.target.closest('[data-card-entry]');if(!entry)return;
  const i=entry.dataset.cardEntry,g=grade.value,rate=cardRefineValue(g||1);
- const label=entry.querySelector('.card-section .small');
- if(label)label.textContent=g?`현재 카드 등급: ${rate.toFixed(1)}%`:'등급을 먼저 선택하세요';
+ syncHeads(entry);
  entry.querySelectorAll('[data-refine-option]').forEach(sel=>{
   const chosen=sel.value;Array.from(sel.options).forEach((o,k)=>{if(k>0)o.textContent=`${o.value} (${rate.toFixed(1)}%)`});
   sel.value=chosen;
@@ -719,7 +769,7 @@ function totalsBody(tot,procs,ref){
  const body=`<div class="gcols">${cols.map(c=>`<div class="gcol">${c}</div>`).join('')}</div>`;
  return body;
 }
-// 고수 기준 총합: 별 전부 파랑(세트 효과) + 정해진/고른 추가 옵션. 고정 옵션·세공 기준은 아직 없음
+// 고수 기준 총합: 별 전부 파랑(세트 효과) + 고정 옵션 + 정해진/고른 추가 옵션 + 세공
 function expertTotals(){
  const tot={},procs={};let unset=0;
  const add=(name,v,src)=>{const t=tot[name]||(tot[name]={v:0,src:{}});t.v+=v;t.src[src]=(t.src[src]||0)+v};
@@ -731,6 +781,7 @@ function expertTotals(){
    if(hit[1])add(hit[0],parseFloat(hit[1]),'추가 옵션');else{const t=exText(hit[0],'');procs[t]=(procs[t]||0)+1}
   });
   EX_REFINE.forEach((_,j)=>{const r=exRefine(name,j);if(r.v)add(r.v,exRate(),'세공');else unset++});
+  (CARD_FIXED[name]||[]).forEach((o,j)=>add(o,fixedRate(j,7),'고정 옵션'));
   const e=cardEffect(Array(6).fill('blue'));
   [['추가 관통 피해 증가',e.pierce],['집중 증가',e.focus],['모든 저항력 상승',e.resist]].forEach(([k,v])=>{if(v)add(k,v,'세공 색 세트')});
  });
@@ -738,7 +789,7 @@ function expertTotals(){
 }
 function renderExpertTotals(ex){
  const host=document.getElementById('expert-grand');if(!host)return;
- host.innerHTML=`<h4>카드 능력치 총합</h4><div class="gsub">기준 카드 ${ex.n}/5장 · 별 전부 파랑 · 고정 옵션 기준은 아직 반영 전</div>${totalsBody(ex.tot,ex.procs,null)}${ex.unset?`<p class="gw">기준 옵션을 아직 고르지 않은 칸 ${ex.unset}개는 합계에서 뺐어요.</p>`:''}`;
+ host.innerHTML=`<h4>카드 능력치 총합</h4><div class="gsub">기준 카드 ${ex.n}/5장 · 별 전부 파랑</div>${totalsBody(ex.tot,ex.procs,null)}${ex.unset?`<p class="gw">기준 옵션을 아직 고르지 않은 칸 ${ex.unset}개는 합계에서 뺐어요.</p>`:''}`;
 }
 function updateTotals(){
  const host=document.getElementById('card-grand');if(!host)return;
@@ -746,6 +797,7 @@ function updateTotals(){
  const add=(name,v,src)=>{const t=tot[name]||(tot[name]={v:0,src:{}});t.v+=v;t.src[src]=(t.src[src]||0)+v};
  document.querySelectorAll('#my-card-slots [data-card-entry]').forEach(entry=>{
   const cname=entry.querySelector('[data-card-name]').value,card=CARD_DATA[cname];
+  syncFixed(entry);
   if(!cname)return;
   picked++;
   // 추가 옵션
@@ -764,6 +816,8 @@ function updateTotals(){
   });
   // 고정 옵션: "공격력 5.4%" 처럼 이름 + 숫자로 적으면 합산
   entry.querySelectorAll('[data-fixed]').forEach(inp=>{
+   const reg=CARD_FIXED[cname];
+   if(reg){const j=+inp.dataset.fixed.split('-')[1];if(j<2&&!grade){noGrade++;return}add(reg[j],fixedRate(j,grade),'고정 옵션');return}
    const t=inp.value.trim();if(!t)return;
    const m=t.match(/^(.*?)[\s:]*\+?\s*(\d+(?:\.\d+)?)\s*%?$/);
    if(m&&m[1].trim())add(m[1].trim(),parseFloat(m[2]),'고정 옵션');else skipFixed.push(t);
@@ -775,7 +829,7 @@ function updateTotals(){
  });
  const names=Object.keys(tot),ex=expertTotals(),body=totalsBody(tot,procs,ex.tot);
  let warn='';
- if(noGrade)warn+=`<p class="gw">카드 등급을 고르지 않은 카드의 세공 ${noGrade}개는 수치를 알 수 없어 합계에서 뺐어요.</p>`;
+ if(noGrade)warn+=`<p class="gw">카드 등급을 고르지 않은 카드의 세공·고정 옵션 ${noGrade}개는 수치를 알 수 없어 합계에서 뺐어요.</p>`;
  if(skipFixed.length)warn+=`<p class="gw">고정 옵션 중 "${esc(skipFixed.join('", "'))}" 은(는) 숫자를 읽지 못해 뺐어요. "공격력 5.4%" 형식으로 적으면 합산돼요.</p>`;
  host.innerHTML=`<h4>내 카드 능력치 총합</h4><div class="gsub">카드 ${picked}/5장 · 능력치 ${names.length}종 적용 중 · ( ) 안은 고수 기준과의 차이 (내 수치 − 고수 수치)</div>${body}${warn}${ex.unset?`<p class="gw">고수 기준 옵션을 아직 고르지 않은 칸 ${ex.unset}개는 차이 계산에서 빠져 있어요.</p>`:''}`;
  renderExpertTotals(ex);
@@ -908,6 +962,65 @@ function renderXfer(account){const box=$('xfer');if(!box)return;
   if(!Object.keys(plan).length){box.innerHTML='';return}
   box.innerHTML=`<p class="small" style="margin-top:24px"><button type="button" id="xexp">이 PC 배치를 계정으로 옮기기용 코드 복사</button> <span class="mute" id="xmsg">복사한 뒤 claude.ai 출전표 맨 아래 "다른 곳의 배치 가져오기"에 붙여넣으세요.</span></p>`;
   $('xexp').addEventListener('click',async()=>{const s=JSON.stringify({v:5,plan});try{await navigator.clipboard.writeText(s);$('xmsg').textContent='복사했어요. claude.ai 출전표에서 붙여넣으세요.'}catch(e){const t=document.createElement('textarea');t.value=s;t.style.width='100%';t.readOnly=true;$('xmsg').replaceWith(t);t.select()}})}
+
+// ---- 오늘 추천: 오늘 조건에 맞고 아직 안 쓴 캐릭터 3명 (저장해 둔 세팅이 있는 캐릭터, 덜 쓴 캐릭터 순) ----
+function recHtml(key,p){if(p.ic)return'';const pl=plan[key]||[];if(pl.length>=MAX)return'';
+  const sib=key[0]==='E'?'L'+key.slice(1):key[0]==='L'?'E'+key.slice(1):null;
+  const used=new Set([...pl.map(x=>x.c),...((sib&&plan[sib])||[]).map(x=>x.c)]);
+  const tot=new Map();for(const v of Object.values(plan))for(const x of v)tot.set(x.c,(tot.get(x.c)||0)+1);
+  const rows=eligibleFor(p).filter(it=>!used.has(it.c.name)).map(it=>{const h=condHist(it.c.name,key,p);return{it,h,n:tot.get(it.c.name)||0,s0:recSetup(it,key,p)}})
+    // 같은 조건·같은 종목에서 많이 쓴 캐릭터 → 같은 조건(다른 종목) → 저장된 세팅이 있는 캐릭터 → 덜 쓴 캐릭터
+    .sort((a,b)=>b.h.same-a.h.same||b.h.any-a.h.any||(!!b.s0-!!a.s0)||a.n-b.n||a.it.c.name.localeCompare(b.it.c.name)).slice(0,3);
+  if(!rows.length)return'';
+  return`<div class="recs"><h5>추천 · ${MAX-pl.length}자리 남음</h5>`+rows.map(r=>{const c=r.it.c,u=r.s0?uOf(c,r.s0.u):r.it.m[0];
+    const why=r.h.same?`같은 조건에서 ${r.h.same}회 사용`:r.h.any?`같은 조건(${NM[key[0]==='E'?'L':'E']})에서 ${r.h.any}회 사용`:`28일 ${r.n}회 사용`;
+    return`<button type="button" class="rec" data-rec="${key}|${esc(c.name)}">${av(c,u,40)}<span><b>${esc(c.name)}</b><small>${r.s0?esc(r.s0.u)+' · ':''}${why}</small></span><em>배치</em></button>`}).join('')+`</div>`}
+// 같은 조건(같은 라벨)의 극한/레전드 칸에서 이 캐릭터를 쓴 기록. same=같은 종목, any=다른 종목
+function condHist(name,key,p){let same=0,any=0;for(const[k,v]of Object.entries(plan)){if(k===key||k[0]==='I'||!Array.isArray(v)||!v.some(x=>x.c===name))continue;
+  const q=phaseOf(k);if(!q||q.label!==p.label)continue;if(k[0]===key[0])same++;else any++}return{same,any}}
+// 자동 배치에 쓸 세팅: 같은 조건에서 쓴 세팅(같은 종목 우선)을 먼저, 없으면 다른 날 저장해 둔 세팅
+function recSetup(item,key,p){const name=item.c.name,ok=new Set(item.m.map(x=>x.name));
+  const ks=Object.keys(plan).filter(k=>k!==key&&k[0]!=='I'&&Array.isArray(plan[k])&&phaseOf(k)&&phaseOf(k).label===p.label)
+    .sort((a,b)=>(b[0]===key[0])-(a[0]===key[0])||parseInt(a.slice(1))-parseInt(b.slice(1)));
+  for(const k of ks){const x=plan[k].find(y=>y.c===name&&ok.has(y.u));if(x)return{u:x.u,roles:[...(x.roles||[])]}}
+  const s0=prevSetups(name,key,item)[0];return s0?{u:s0.u,roles:[...s0.roles]}:null}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;
+  const v=b.dataset.rec,j=v.indexOf('|'),key=v.slice(0,j),name=v.slice(j+1),p=phaseOf(key);
+  const item=eligibleFor(p).find(x=>x.c.name===name),pl=plan[key]||[];
+  if(!item||pl.length>=MAX||pl.some(x=>x.c===name))return;
+  const s0=recSetup(item,key,p),t=ctpOf(name);
+  plan[key]=[...pl,{c:name,u:s0?s0.u:item.m[0].name,t,q:t?(qualityOf(name)||'normal'):'',roles:s0?s0.roles:[]}];save();all()});
+
+// ---- 백업 / 복원 (배치 + 내 프리미엄 카드 + 고수 카드 설정) ----
+const backupData=()=>({app:'mff-ab',v:1,saved:new Date().toISOString(),plan,cards:myCards,expert:exState});
+function renderBk(){const box=$('bk');if(!box)return;
+  box.innerHTML=`<details style="margin-top:24px"><summary class="small mute" style="cursor:pointer;min-height:32px">백업 · 복원</summary>
+  <p class="small mute">28일 배치, 내 프리미엄 카드, 고수 카드 설정을 저장해요. 캐릭터 이미지는 포함되지 않아요.</p>
+  <p><button type="button" id="bkdl">백업 파일 내려받기</button> <button type="button" id="bkcp">백업 코드 복사</button> <span class="small mute" id="bkmsg"></span></p>
+  <p class="small mute" style="margin-top:14px">복원할 백업 파일을 고르거나, 코드를 아래에 붙여넣으세요.</p>
+  <input type="file" id="bkfile" accept=".json,application/json" aria-label="백업 파일 선택">
+  <textarea id="bkcode" aria-label="백업 코드"></textarea>
+  <p><button type="button" id="bkmerge">현재 배치에 합치기</button> <button type="button" id="bkrep">전체 덮어쓰기</button> <span class="small mute" id="bkmsg2"></span></p></details>`;
+  const m1=t=>{$('bkmsg').textContent=t},m2=t=>{$('bkmsg2').textContent=t};
+  $('bkdl').addEventListener('click',()=>{try{const d=new Date(),f=`mff-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(backupData())],{type:'application/json'}));a.download=f;document.body.appendChild(a);a.click();a.remove();
+    m1('내려받기를 시작했어요. 안 되면 "백업 코드 복사"를 쓰세요.')}catch(e){m1('내려받지 못했어요. "백업 코드 복사"를 쓰세요.')}});
+  $('bkcp').addEventListener('click',async()=>{const t=JSON.stringify(backupData());try{await navigator.clipboard.writeText(t);m1('복사했어요. 메모장 등에 붙여넣어 보관하세요.')}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;ta.style.cssText='width:100%;min-height:70px';$('bkmsg').replaceWith(ta);ta.select()}});
+  $('bkfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('bkcode').value=await f.text();m2('파일을 읽었어요. 합치기나 덮어쓰기를 눌러요.')}catch(x){m2('파일을 읽지 못했어요')}});
+  const parse=()=>{let o;try{o=JSON.parse($('bkcode').value)}catch(e){m2('백업 코드가 올바르지 않아요');return null}
+    if(!o||typeof o!=='object'||!o.plan){m2('이 백업에서 배치를 찾지 못했어요');return null}
+    const cp=cleanPlan(o.plan);if(!Object.keys(cp).length&&!Array.isArray(o.cards)){m2('불러올 배치가 없어요');return null}return{o,cp}};
+  $('bkmerge').addEventListener('click',()=>{const r=parse();if(!r)return;const mg=mergePlan(plan,r.cp);plan=mg.plan;normCtp();save();all();
+    m2(mg.changed?'현재 배치에 합쳤어요':'새로 합칠 캐릭터가 없었어요 (이미 같은 칸에 있어요)')});
+  let armed=0;
+  $('bkrep').addEventListener('click',()=>{const r=parse();if(!r)return;
+    if(!armed){armed=setTimeout(()=>{armed=0;$('bkrep').textContent='전체 덮어쓰기'},5000);$('bkrep').textContent='지금 배치가 사라져요. 한 번 더 누르면 덮어써요';return}
+    clearTimeout(armed);armed=0;$('bkrep').textContent='전체 덮어쓰기';
+    plan=r.cp;normCtp();save();all();let reload=false;
+    if(Array.isArray(r.o.cards)){try{localStorage.setItem(CARDKEY,JSON.stringify(r.o.cards.filter(c=>c&&typeof c==='object')))}catch(e){}reload=true}
+    if(r.o.expert&&typeof r.o.expert==='object'){exState=Object.assign({pick:'',sel:{},grade:7},r.o.expert);exSave();reload=true}
+    m2(reload?'덮어썼어요. 잠시 뒤 새로고침해요':'덮어썼어요');if(reload)setTimeout(()=>location.reload(),1500)})}
+renderBk();
 all();istat();
 if(!(window.claude&&typeof window.claude.use==='function'))renderXfer(false);
 initSync();
