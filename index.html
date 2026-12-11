@@ -330,7 +330,10 @@ const qualityOf=name=>{for(const v of Object.values(plan))for(const x of v)if(x.
 const setCtp=(name,t,q='')=>{for(const v of Object.values(plan))for(const x of v)if(x.c===name){x.t=t;x.q=t?(q||'normal'):''}};
 function normCtp(){const seen=new Set();for(const v of Object.values(plan))for(const x of v){if(seen.has(x.c))continue;seen.add(x.c);setCtp(x.c,ctpOf(x.c),qualityOf(x.c))}}
 normCtp();
-let sel=1;try{const v=parseInt(localStorage.getItem(SKEY)||'1',10);if(v>=1&&v<=28)sel=v}catch(e){}
+// 28일 주기: 2026-12-11 = 15일차 기준으로 오늘(이 기기의 날짜)이 몇 일차인지 계산합니다.
+const todayDay=()=>{const n=new Date(),ms=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),a=Date.UTC(2026,11,11);
+  return(((Math.round((ms-a)/864e5)+14)%28)+28)%28+1};
+let sel=todayDay();
 const setSel=n=>{sel=((n-1)%28+28)%28+1;try{localStorage.setItem(SKEY,String(sel))}catch(e){}};
 const save=()=>{try{localStorage.setItem(PKEY,JSON.stringify(plan))}catch(e){}push()};
 const match=(a,r)=>(!r.t||a.t===r.t)&&(!r.s||a.s===r.s)&&(!r.g||a.g===r.g)&&(!r.p||a.p===r.p);
@@ -349,7 +352,7 @@ const lbl=p=>p.ic?'인피니트 챌린지':p.label;
 const cnt=p=>p.ic?'':`<span class="ct">${count(p)}</span>명`;
 function renderToday(){const n=sel,d=DAYS[n-1];
   const ph=(cls,k,p,key)=>`<div class="ph ${cls}"><div class="k">${k}</div><div class="c">${esc(lbl(p))}</div><div class="small">${p.ic?'영웅 조건 없음':'조건에 맞는 캐릭터 '+cnt(p)}</div>${p.ic?'':tpHtml(key)}</div>`;
-  $('nav').innerHTML=`<button type="button" data-o="-1" aria-label="이전 일차">◀ 이전</button><b>${n}일차</b><button type="button" data-o="1" aria-label="다음 일차">다음 ▶</button>`;
+  $('nav').innerHTML=`<button type="button" data-o="-1" aria-label="이전 일차">◀ 이전</button><b>${n}일차</b><button type="button" data-o="1" aria-label="다음 일차">다음 ▶</button>${n===todayDay()?'<span class="small mute">오늘</span>':'<button type="button" data-today aria-label="오늘 일차로 이동">오늘로</button>'}`;
   $('today').innerHTML=d.i?ph('i','인피니트 챌린지 · 극한+레전드',d.i,'I'+n):ph('e','극한',d.e,'E'+n)+ph('l','레전드',d.l,'L'+n)}
 function renderCal(){let h='';
   h+=DAYS.map(d=>`<button type="button" class="cell${d.n===sel?' sel':''}" data-d="${d.n}"><span class="n">${d.n}</span>`+(d.i?`<span class="row i"><b>인피니트 챌린지</b>${pkHtml('I'+d.n)}</span>`:`<span class="row e"><b>${esc(d.e.label)}</b>${pkHtml('E'+d.n)}</span><span class="row l"><b>${esc(d.l.label)}</b>${pkHtml('L'+d.n)}</span>`)+`</button>`).join('');
@@ -837,7 +840,8 @@ function renderUse(){const m=new Map();
   $('ut').innerHTML=`<thead><tr><th>캐릭터 · 유니폼</th><th>CTP</th><th class="num">극한</th><th class="num">레전드</th><th class="num">인챌</th><th class="num">합계</th><th class="d">사용한 날</th></tr></thead><tbody>`+
     rows.map(r=>`<tr><td><span class="who">${av(r.c,r.u,44)}<span><b>${esc(r.c.name)}</b><small>${esc(r.u.name)}</small></span></span></td><td>${r.t?`<span class="ctp">${cico(r.t,20)} ${esc(r.t)} · ${{normal:'일반',mighty:'강력한',brilliant:'찬란한'}[r.q||'normal']}</span>`:'<span class="mute">없음</span>'}</td><td class="num ex">${r.E.length||'–'}</td><td class="num lg">${r.L.length||'–'}</td><td class="num icx">${r.I.length||'–'}</td><td class="num tot">${r.E.length+r.L.length+r.I.length}</td><td class="days">${dl(r)}</td></tr>`).join('')+`</tbody>`}
 function all(){renderToday();renderCal();renderDetail();renderUse()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){setSel(sel+ +b.dataset.o);all();return}
+document.addEventListener('click',e=>{if(e.target.closest('[data-today]')){setSel(todayDay());all();return}
+  const b=e.target.closest('[data-o]');if(b){setSel(sel+ +b.dataset.o);all();return}
   const c=e.target.closest('.cell');if(c){setSel(+c.dataset.d);all();$('dtitle').scrollIntoView({behavior:'smooth',block:'start'})}});
 
 // images: stored only in this browser (IndexedDB)
